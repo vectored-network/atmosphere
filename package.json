@@ -1,6 +1,6 @@
 {
   "name": "@vectored-network/atmosphere",
-  "version": "0.3.2",
+  "version": "0.3.4",
   "description": "Atmosphere: the Vectored design system. Brand tokens, CSS components, page shell, safe HTML, maps and email, with no framework.",
   "keywords": [
     "vectored",
