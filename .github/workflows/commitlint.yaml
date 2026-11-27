@@ -1,0 +1,43 @@
+name: Reusable commit message validation
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  commitlint:
+    name: Validate commit messages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate commits
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          HEAD="${{ github.event.pull_request.head.sha || github.sha }}"
+
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            echo "No previous commit to compare; skipping commit message validation."
+            exit 0
+          fi
+
+          git log --format=%s "$BASE..$HEAD" > /tmp/commit-subjects.txt
+          if [ ! -s /tmp/commit-subjects.txt ]; then
+            echo "No new commits to validate."
+            exit 0
+          fi
+
+          while IFS= read -r message; do
+            if ! printf '%s\n' "$message" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\\([^)]+\\))?!?: .+'; then
+              echo "::error::Invalid commit message: $message"
+              echo "Use Conventional Commits, e.g. feat: add navigation component"
+              exit 1
+            fi
+          done < /tmp/commit-subjects.txt
