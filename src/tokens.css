@@ -1,0 +1,78 @@
+/* Atmosphere design tokens: the only place colours, type and spacing are defined.
+   Every Vectored page uses these variables; never hard-code a colour in an app. */
+:root {
+  color-scheme: light dark;
+
+  /* Brand */
+  --atm-night: #0b1f3a;        /* deep sky: headers, primary text on light */
+  --atm-amber: #f5a524;        /* data-tag amber: the one accent, use sparingly */
+  --atm-radar: #1fb6c9;        /* radar cyan: links, focus, live indicators */
+
+  /* Surfaces & text (light) */
+  --atm-bg: #f5f7fa;
+  --atm-surface: #ffffff;
+  --atm-surface-2: #eef2f7;
+  --atm-border: #d7dee8;
+  --atm-text: #0b1f3a;
+  --atm-text-muted: #5b6b82;
+  --atm-link: #0e7c8a;
+  --atm-on-accent: #0b1f3a;
+
+  /* Status */
+  --atm-ok: #1f8a4c;
+  --atm-warn: #b7791f;
+  --atm-danger: #c53030;
+  --atm-info: #0e7c8a;
+
+  /* Type */
+  --atm-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --atm-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --atm-text-sm: 0.875rem;
+  --atm-text-md: 1rem;
+  --atm-text-lg: 1.25rem;
+  --atm-text-xl: 1.75rem;
+
+  /* Space & shape */
+  --atm-space-1: 4px;
+  --atm-space-2: 8px;
+  --atm-space-3: 12px;
+  --atm-space-4: 16px;
+  --atm-space-6: 24px;
+  --atm-space-8: 32px;
+  --atm-radius: 10px;
+  --atm-radius-sm: 6px;
+  --atm-shadow: 0 1px 2px rgb(11 31 58 / 0.06), 0 4px 16px rgb(11 31 58 / 0.06);
+  --atm-max: 1120px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --atm-bg: #07142a;
+    --atm-surface: #0e213f;
+    --atm-surface-2: #13294b;
+    --atm-border: #22406a;
+    --atm-text: #e6edf7;
+    --atm-text-muted: #9fb0c8;
+    --atm-link: #5fd3e2;
+    --atm-ok: #4cc38a;
+    --atm-warn: #f0b84a;
+    --atm-danger: #f27373;
+    --atm-info: #5fd3e2;
+    --atm-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  }
+}
+
+:root[data-theme="dark"] {
+  --atm-bg: #07142a;
+  --atm-surface: #0e213f;
+  --atm-surface-2: #13294b;
+  --atm-border: #22406a;
+  --atm-text: #e6edf7;
+  --atm-text-muted: #9fb0c8;
+  --atm-link: #5fd3e2;
+  --atm-ok: #4cc38a;
+  --atm-warn: #f0b84a;
+  --atm-danger: #f27373;
+  --atm-info: #5fd3e2;
+  --atm-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+}
