@@ -1,19 +1,61 @@
 {
-  "name": "@vectored/atmosphere",
-  "version": "0.2.0",
-  "description": "Atmosphere: the Vectored brand and design system (CSS tokens, components, logo, page shell, maps, email).",
+  "name": "@vectored-network/atmosphere",
+  "version": "0.3.0",
+  "description": "Atmosphere: the Vectored design system. Brand tokens, CSS components, page shell, safe HTML, maps and email, with no framework.",
+  "keywords": [
+    "vectored",
+    "design-system",
+    "css",
+    "design-tokens",
+    "virtual-aviation",
+    "atc",
+    "hono"
+  ],
+  "homepage": "https://vectored-network.github.io/atmosphere/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vectored-network/atmosphere.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vectored-network/atmosphere/issues"
+  },
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
-  "files": ["dist", "src/*.css", "src/*.svg", "src/*.js"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./atmosphere.css": "./dist/atmosphere.css",
+    "./tokens.css": "./src/tokens.css",
+    "./components.css": "./src/atmosphere.css",
+    "./logo.svg": "./src/logo.svg",
+    "./map.js": "./src/map.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src/*.css",
+    "src/*.svg",
+    "src/*.js"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
-    "prepare": "tsc -p tsconfig.build.json",
+    "prepare": "tsc -p tsconfig.build.json && node scripts/build-css.mjs",
     "test": "node --test \"test/*.test.ts\"",
     "check": "tsc",
-    "preview": "node scripts/preview.ts > preview.html"
+    "site": "node scripts/site.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

@@ -1,47 +1,102 @@
-# Atmosphere
+<p align="center">
+  <img src="https://raw.githubusercontent.com/vectored-network/atmosphere/main/src/logo.svg" width="96" alt="Vectored" />
+</p>
 
-**Atmosphere is the Vectored brand and design system.** Every Vectored website and tool uses it, so the network
-looks and behaves the same everywhere: one set of colours, one page shell, one way to write HTML safely.
+<div align="center" width="100%">
+<h1>Atmosphere Design System</h1>
+<p>Atmosphere is Vectored's brand and design system: framework-neutral brand tokens and CSS components, a safe HTML page
+shell, maps and a branded email template. Every Vectored website and every Vectored email is made with it.</p>
+<a href="https://www.npmjs.com/package/@vectored-network/atmosphere"><img alt="NPM Version" src="https://img.shields.io/npm/v/%40vectored-network%2Fatmosphere"></a>
+<a href="https://github.com/vectored-network/atmosphere/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/vectored-network/atmosphere/actions/workflows/ci.yml/badge.svg"></a>
+<a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-0b1f3a"></a>
 
-This repo is **public**: anyone building for Vectored (staff, members, outside developers using the Data API) can use it.
+</div>
 
-## What's in it
+## Requirements
 
-| File | What it is |
-|---|---|
-| `src/tokens.css` | Design tokens: colours (light + dark), type, spacing, radius. **The only place a colour is defined.** |
-| `src/atmosphere.css` | Base styles and components: header, cards, stats, buttons, badges, alerts, tables, forms, maps, live dot, layout and spacing utilities. |
-| `src/map.js` | Draws every map made with `map()` (Leaflet), in the brand colours. Served as `/_atmosphere/map.js`. |
-| `src/logo.svg` | The Vectored mark: a radar scope with an amber vector. |
-| `src/index.ts` | `page()` (the shared page shell), `h` (HTML template that escapes everything), `raw`, `asset()`, `map()`, `email()`, `fmt`. |
-| `scripts/preview.ts` | `npm run preview` writes `preview.html` with every component, in light and dark. |
+1. Node 20 or newer (only for the JavaScript helpers; the CSS works anywhere).
+2. Any server or framework. There is no runtime dependency: pages are plain HTML strings, styles are plain CSS.
+3. Safari 16.2+, Chrome 111+ or Firefox 113+ (the CSS uses `color-mix()` and `:where()`).
 
-## Use it in an app
+## Usage
 
-```jsonc
-// package.json
-"dependencies": { "@vectored/atmosphere": "git+https://github.com/vectored-network/atmosphere.git#v0.2.0" }
+1. Install it.
+
+```bash
+npm install @vectored-network/atmosphere
+yarn add @vectored-network/atmosphere
+pnpm add @vectored-network/atmosphere
 ```
 
-```ts
-import { Hono } from 'hono';
-import { asset, h, page } from '@vectored/atmosphere';
+2. Add our CSS. Either import it in your bundler's entry file:
 
-const app = new Hono();
-// 1. Serve the shared CSS and logo
+```typescript
+import '@vectored-network/atmosphere/atmosphere.css';
+```
+
+or serve it yourself (this is how Vectored's own apps do it; `@vectored/common`'s `baseApp()` does this for you):
+
+```typescript
+import { asset } from '@vectored-network/atmosphere';
+
 app.get('/_atmosphere/:file', (c) => {
-  const a = asset(c.req.param('file'));
-  return a ? c.body(a.body, 200, { 'Content-Type': a.type, 'Cache-Control': 'public, max-age=3600' }) : c.notFound();
+  const a = asset(c.req.param('file'));   // atmosphere.css, logo.svg, map.js
+  return a ? c.body(a.body, 200, { 'Content-Type': a.type }) : c.notFound();
 });
-// 2. Build pages with page() and h``
-app.get('/', (c) => c.html(page({
-  title: 'Home', app: 'Training', path: c.req.path,
-  nav: [{ href: '/', label: 'Home' }, { href: '/requests', label: 'Requests' }],
-  body: h`<h1>Hello ${userInput}</h1>`,   // userInput is escaped
-}).value));
 ```
 
-`@vectored/common`'s `baseApp(app, …)` does step 1 for you (and sets a CSP that only allows Atmosphere's styling).
+3. Use our components: build pages with `page()` and `h`, and the `atm-` classes.
+
+```typescript
+import { h, page } from '@vectored-network/atmosphere';
+
+const html = page({
+  title: 'Requests', app: 'Training', path: '/requests',
+  nav: [{ href: '/', label: 'Home' }, { href: '/requests', label: 'Requests' }],
+  body: h`<h1>Hello ${name}</h1>
+          <a class="atm-btn atm-btn--primary" href="/request">Ask for training</a>`,   // every ${value} is escaped
+}).value;
+```
+
+4. See our [documentation and components here](https://vectored-network.github.io/atmosphere/): every component,
+   the colour tokens, a map and a sample email, in light and dark.
+
+## Brand tokens
+
+`src/tokens.css` is the source of truth for colours, fonts, spacing and radius, as CSS custom properties (`--atm-*`)
+with a dark value for every light one. Dark mode follows the system; `<html data-theme="light|dark">` forces one.
+
+| Import | What you get |
+|---|---|
+| `@vectored-network/atmosphere/atmosphere.css` | Tokens + components in one file (most sites want this) |
+| `@vectored-network/atmosphere/tokens.css` | Only the `--atm-*` variables, to style something your own way on-brand |
+| `@vectored-network/atmosphere/components.css` | Only the components (load `tokens.css` first) |
+| `@vectored-network/atmosphere/logo.svg` | The Vectored mark: a radar scope with an amber vector |
+| `@vectored-network/atmosphere/map.js` | The map script that draws `map()` output |
+
+| | |
+|---|---|
+| Name | **Vectored** (never "VECTORED" or "Vectored Network" in running text; "the Vectored network" is fine) |
+| Tagline | Virtual air traffic control, together. |
+| Night `--atm-night` | `#0b1f3a`: headers, text on light |
+| Amber `--atm-amber` | `#f5a524`: the vector in the logo, primary buttons. The one accent: use it sparingly |
+| Radar `--atm-radar` | `#1fb6c9`: focus rings, live data |
+| Type | Inter (UI), JetBrains Mono (callsigns, VIDs, codes); system fonts as fallback, nothing is downloaded |
+
+Voice: short, plain sentences. Say what happened and what to do next. Aviation terms are fine; internal jargon is not.
+
+## What's in the box
+
+| Export | What it does |
+|---|---|
+| `page(options)` | The shared page shell: header with logo and app name, nav (marks the current page), user, flash messages, footer |
+| `h` | Tagged template that escapes every `${value}` (arrays are joined, `null`/`false` dropped) |
+| `raw(html)` | Trust HTML you wrote yourself. Never user input |
+| `asset(name)` | The CSS, logo and map script, for serving at `/_atmosphere/:file` |
+| `map(options)` | A Leaflet map of airspace (`polygon`), a flight track (`line`) or a `point`, data safely embedded |
+| `email(options)` | A Vectored email: HTML built for mail apps plus a plain-text version |
+| `fmt.utc`, `fmt.hours` | `2026-11-27 13:30z` and `3:25`: network times are always UTC |
+| `BRAND`, `MAP_CSP`, `jsonForScript` | Brand constants, the CSP sources maps need, JSON safe inside `<script>` |
 
 ### Layout without `style=""`
 
@@ -50,6 +105,10 @@ page needs is a class here. If something is missing, add it to Atmosphere (one P
 
 | Class | Use |
 |---|---|
+| `atm-card`, `atm-grid`, `atm-stack`, `atm-row`, `atm-spacer` | Cards and layout |
+| `atm-btn` (`--primary`, `--danger`), `atm-badge` (`--amber`, `--ok`, `--danger`), `atm-alert--ok/warn/danger/info` | Actions and status |
+| `atm-table-wrap` + `atm-table`, `atm-num`, `atm-mono` | Tables, numbers, callsigns |
+| `atm-form`, `atm-field`, `atm-input` | Forms |
 | `atm-narrow`, `atm-medium`, `atm-readable` | Centred 460px / 560px column; 720px max text width |
 | `atm-section-head` | Title on the left, buttons on the right |
 | `atm-link-card` | Add to an `atm-card` that is one big link |
@@ -59,50 +118,35 @@ page needs is a class here. If something is missing, add it to Atmosphere (one P
 | `atm-grow`, `atm-grow--wide` | A flex child that takes the free space in an `atm-row` |
 | `atm-mt`, `atm-mt-sm`, `atm-mb`, `atm-m0` | The only spacing tweaks you should need |
 | `atm-pre-wrap`, `atm-nowrap`, `atm-small`, `atm-hidden`, `atm-sr-only` | Text helpers |
-| `atm-dl` | Label/value pairs |
+| `atm-dl`, `atm-stat`, `atm-live`, `atm-empty`, `atm-map` | Label/value pairs, big numbers, the "online" dot, empty states, maps |
 
 ### Maps
 
-```ts
+```typescript
 const m = map({ shapes: [{ kind: 'polygon', points: [[51.5, -0.5], [51.6, -0.4], [51.4, -0.3]], label: 'EGD123' }], size: 'tall' });
 page({ title: 'Area', app: 'Data', head: m.head, body: h`<h1>Area</h1>${m.body}` });
 ```
 
-Shapes are `polygon` (airspace), `line` (a flight track; the last point gets a marker) and `point`. The data goes in a
-`<script type="application/json">` that `map()` escapes, and `/_atmosphere/map.js` draws it. Leaflet comes from cdnjs, so
-the app needs `baseApp(app, { maps: true })` (which adds `MAP_CSP`).
+The data goes in a `<script type="application/json">` that `map()` escapes, and `/_atmosphere/map.js` draws it in the
+brand colours. Leaflet comes from cdnjs, so allow `MAP_CSP` in your Content Security Policy
+(`baseApp(app, { maps: true })` in `@vectored/common`).
 
 ### Email
 
-```ts
+```typescript
 const { html, text } = email({ heading: 'Confirm your email', lines: ['Hello Sam,', 'Confirm your email to finish.'],
-  action: { label: 'Confirm email', url: 'https://my.vectored.example/verify?t=…' }, footer: 'You signed up for Vectored.' });
+  action: { label: 'Confirm email', url: 'https://sso.vectored.example/verify?t=…' }, footer: 'You signed up for Vectored.' });
 ```
 
-Every Vectored email is built with this, so emails match the websites. Apps don't call it themselves: they send through
-the Data API mail service (`mailClient()` in `@vectored/common`), which renders it.
+Emails match the websites. Vectored's apps don't call this themselves: they send through the Data API mail service,
+which renders every email with it.
 
 ## Rules
 
 - **Never hard-code a colour, font or spacing in an app.** Use the `--atm-*` variables. A missing token goes here, in a PR.
-- **Always build HTML with `h`.** Every `${value}` is escaped. `raw()` is only for HTML you wrote yourself, never input.
-- **Amber is the one accent.** Use it for the primary action on a page and for highlights (staff badges). Not for text.
+- **Always build HTML with `h`.** `raw()` is only for HTML you wrote yourself, never input.
 - **Times are UTC**, shown as `2026-11-27 13:30z` (`fmt.utc`).
-- **Dark mode is automatic** (follows the system). `<html data-theme="light|dark">` forces one.
 - Every page carries "Not for real-world navigation." in the footer. Keep it.
-
-## Brand
-
-| | |
-|---|---|
-| Name | **Vectored** (never "VECTORED" or "Vectored Network" in running text; "the Vectored network" is fine) |
-| Tagline | Virtual air traffic control, together. |
-| Night | `#0b1f3a`: headers, text on light |
-| Amber | `#f5a524`: the vector in the logo, primary buttons |
-| Radar | `#1fb6c9`: focus rings, live data |
-| Type | Inter (UI), JetBrains Mono (callsigns, VIDs, codes); system fonts as fallback, nothing is downloaded |
-
-Voice: short, plain sentences. Say what happened and what to do next. Aviation terms are fine; internal jargon is not.
 
 ## Develop
 
@@ -110,12 +154,21 @@ Voice: short, plain sentences. Say what happened and what to do next. Aviation t
 npm install
 npm test          # node:test, no setup needed
 npm run check     # type check
-npm run preview   # writes preview.html
+npm run site      # builds the docs site into site/ (open site/index.html)
 ```
 
-Release: bump `version` in `package.json`, merge to `main`, tag `vX.Y.Z`. Apps pin a tag, so nothing changes for them
-until they move to the new one.
+**Release:** bump `version` in `package.json`, merge to `main`, then publish a GitHub release tagged `vX.Y.Z` (the same
+version). The `publish` workflow tests it and publishes it to npm with provenance; the `pages` workflow keeps the docs
+site up to date on every push to `main`. Never move or reuse a tag or a version.
+
+## Contributing
+
+Please read our [Contributing Guidelines](CONTRIBUTING.md) before submitting changes.
 
 ## Licence
 
 MIT. The Vectored name and logo are not covered by the licence: use them only for Vectored projects.
+
+---
+
+Built with ❤️ by the Vectored Web Team.

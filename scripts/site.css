@@ -1,0 +1,19 @@
+/* Docs site only (not part of the package): colour swatches. */
+.site-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--atm-space-2); }
+.site-swatch { display: flex; gap: var(--atm-space-2); align-items: center; font-size: var(--atm-text-sm); }
+.site-swatch__chip { width: 28px; height: 28px; border-radius: var(--atm-radius-sm); border: 1px solid var(--atm-border); flex: none; }
+.site-atm-night { background: var(--atm-night); }
+.site-atm-amber { background: var(--atm-amber); }
+.site-atm-radar { background: var(--atm-radar); }
+.site-atm-bg { background: var(--atm-bg); }
+.site-atm-surface { background: var(--atm-surface); }
+.site-atm-surface-2 { background: var(--atm-surface-2); }
+.site-atm-border { background: var(--atm-border); }
+.site-atm-text { background: var(--atm-text); }
+.site-atm-text-muted { background: var(--atm-text-muted); }
+.site-atm-link { background: var(--atm-link); }
+.site-atm-on-accent { background: var(--atm-on-accent); }
+.site-atm-ok { background: var(--atm-ok); }
+.site-atm-warn { background: var(--atm-warn); }
+.site-atm-danger { background: var(--atm-danger); }
+.site-atm-info { background: var(--atm-info); }

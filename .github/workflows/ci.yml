@@ -1,4 +1,4 @@
-# Checks only: tests, type check, and the package build. Nothing is published (apps install a git tag).
+# Checks on every push and PR: tests, type check, package build and the docs site build. Publishing: publish.yml.
 name: ci
 on:
   push: { branches: [main] }
@@ -14,3 +14,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run check
+      - run: npm run site
+      - run: npm pack --dry-run
