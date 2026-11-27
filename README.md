@@ -7,7 +7,7 @@
 <p>Atmosphere is Vectored's brand and design system: framework-neutral brand tokens and CSS components, a safe HTML page
 shell, maps and a branded email template. Every Vectored website and every Vectored email is made with it.</p>
 <a href="https://www.npmjs.com/package/@vectored-network/atmosphere"><img alt="NPM Version" src="https://img.shields.io/npm/v/%40vectored-network%2Fatmosphere"></a>
-<a href="https://github.com/vectored-network/atmosphere/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/vectored-network/atmosphere/actions/workflows/ci.yml/badge.svg"></a>
+<a href="https://github.com/vectored-network/atmosphere/actions/workflows/verify.yaml"><img alt="CI" src="https://github.com/vectored-network/atmosphere/actions/workflows/verify.yaml/badge.svg?branch=main"></a>
 <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-0b1f3a"></a>
 
 </div>
