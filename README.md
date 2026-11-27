@@ -10,16 +10,17 @@ This repo is **public**: anyone building for Vectored (staff, members, outside d
 | File | What it is |
 |---|---|
 | `src/tokens.css` | Design tokens: colours (light + dark), type, spacing, radius. **The only place a colour is defined.** |
-| `src/atmosphere.css` | Base styles and components: header, cards, stats, buttons, badges, alerts, tables, forms, live dot. |
+| `src/atmosphere.css` | Base styles and components: header, cards, stats, buttons, badges, alerts, tables, forms, maps, live dot, layout and spacing utilities. |
+| `src/map.js` | Draws every map made with `map()` (Leaflet), in the brand colours. Served as `/_atmosphere/map.js`. |
 | `src/logo.svg` | The Vectored mark: a radar scope with an amber vector. |
-| `src/index.ts` | `page()` (the shared page shell), `h` (HTML template that escapes everything), `raw`, `asset()`, `fmt`. |
+| `src/index.ts` | `page()` (the shared page shell), `h` (HTML template that escapes everything), `raw`, `asset()`, `map()`, `email()`, `fmt`. |
 | `scripts/preview.ts` | `npm run preview` writes `preview.html` with every component, in light and dark. |
 
 ## Use it in an app
 
 ```jsonc
 // package.json
-"dependencies": { "@vectored/atmosphere": "git+https://github.com/vectored-network/atmosphere.git#v0.1.0" }
+"dependencies": { "@vectored/atmosphere": "git+https://github.com/vectored-network/atmosphere.git#v0.2.0" }
 ```
 
 ```ts
@@ -40,7 +41,46 @@ app.get('/', (c) => c.html(page({
 }).value));
 ```
 
-`@vectored/common` has `mountAtmosphere(app)` which does step 1 for you.
+`@vectored/common`'s `baseApp(app, …)` does step 1 for you (and sets a CSP that only allows Atmosphere's styling).
+
+### Layout without `style=""`
+
+Vectored pages are served with `style-src-attr 'none'`: **inline `style` attributes don't work**, on purpose. Everything a
+page needs is a class here. If something is missing, add it to Atmosphere (one PR) instead of styling it in the app.
+
+| Class | Use |
+|---|---|
+| `atm-narrow`, `atm-medium`, `atm-readable` | Centred 460px / 560px column; 720px max text width |
+| `atm-section-head` | Title on the left, buttons on the right |
+| `atm-link-card` | Add to an `atm-card` that is one big link |
+| `atm-form--wide`, `atm-form--inline`, `atm-fieldset`, `atm-check` | Form variants; fieldset without a frame; checkbox + label |
+| `atm-w-xs/sm/md/lg` | Field or input width: 90 / 130 / 220 / 320px |
+| `atm-textarea--short/tall/code` | Textarea heights; monospace for GeoJSON or config |
+| `atm-grow`, `atm-grow--wide` | A flex child that takes the free space in an `atm-row` |
+| `atm-mt`, `atm-mt-sm`, `atm-mb`, `atm-m0` | The only spacing tweaks you should need |
+| `atm-pre-wrap`, `atm-nowrap`, `atm-small`, `atm-hidden`, `atm-sr-only` | Text helpers |
+| `atm-dl` | Label/value pairs |
+
+### Maps
+
+```ts
+const m = map({ shapes: [{ kind: 'polygon', points: [[51.5, -0.5], [51.6, -0.4], [51.4, -0.3]], label: 'EGD123' }], size: 'tall' });
+page({ title: 'Area', app: 'Data', head: m.head, body: h`<h1>Area</h1>${m.body}` });
+```
+
+Shapes are `polygon` (airspace), `line` (a flight track; the last point gets a marker) and `point`. The data goes in a
+`<script type="application/json">` that `map()` escapes, and `/_atmosphere/map.js` draws it. Leaflet comes from cdnjs, so
+the app needs `baseApp(app, { maps: true })` (which adds `MAP_CSP`).
+
+### Email
+
+```ts
+const { html, text } = email({ heading: 'Confirm your email', lines: ['Hello Sam,', 'Confirm your email to finish.'],
+  action: { label: 'Confirm email', url: 'https://my.vectored.example/verify?t=…' }, footer: 'You signed up for Vectored.' });
+```
+
+Every Vectored email is built with this, so emails match the websites. Apps don't call it themselves: they send through
+the Data API mail service (`mailClient()` in `@vectored/common`), which renders it.
 
 ## Rules
 

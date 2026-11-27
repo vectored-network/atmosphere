@@ -1,14 +1,14 @@
 {
   "name": "@vectored/atmosphere",
-  "version": "0.1.0",
-  "description": "Atmosphere: the Vectored brand and design system (CSS tokens, components, logo, page shell).",
+  "version": "0.2.0",
+  "description": "Atmosphere: the Vectored brand and design system (CSS tokens, components, logo, page shell, maps, email).",
   "license": "MIT",
   "type": "module",
   "engines": { "node": ">=22.18" },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
-  "files": ["dist", "src/*.css", "src/*.svg"],
+  "files": ["dist", "src/*.css", "src/*.svg", "src/*.js"],
   "scripts": {
     "prepare": "tsc -p tsconfig.build.json",
     "test": "node --test \"test/*.test.ts\"",

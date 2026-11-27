@@ -97,11 +97,93 @@ ${o.head ?? ''}
 const ASSETS: Record<string, { type: string; body: string }> = {
   'atmosphere.css': { type: 'text/css; charset=utf-8', body: file('tokens.css') + '\n' + file('atmosphere.css') },
   'logo.svg': { type: 'image/svg+xml', body: file('logo.svg') },
+  'map.js': { type: 'text/javascript; charset=utf-8', body: file('map.js') },
 };
 
 /** Look up a shared asset by file name ("atmosphere.css", "logo.svg"). Mount it at `${assetBase}/:file`. */
 export function asset(name: string): { type: string; body: string } | null {
   return Object.hasOwn(ASSETS, name) ? ASSETS[name] : null;
+}
+
+// ---- Maps ----
+
+/** Leaflet, loaded from cdnjs with Subresource Integrity. Apps that show a map add MAP_CSP to their baseApp csp. */
+const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4';
+export const MAP_CSP = {
+  script: ['https://cdnjs.cloudflare.com'],
+  style: ['https://cdnjs.cloudflare.com'],
+  img: ['https://tile.openstreetmap.org', 'https://cdnjs.cloudflare.com'],
+} as const;
+
+export type MapShape = { kind: 'polygon' | 'line' | 'point'; points: [number, number][]; label?: string };
+export type MapOptions = { id?: string; shapes: MapShape[]; size?: 'short' | 'normal' | 'tall'; label?: string; assetBase?: string };
+
+/** JSON that is safe inside <script type="application/json">: no "</script>" or "<!--" can end it early. */
+export const jsonForScript = (v: unknown) =>
+  raw(JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'));
+
+/**
+ * A map in the Atmosphere style. Returns `{ head, body }`: put `head` in page({ head }) and `body` where the map goes.
+ * Colours follow the theme (area = danger outline with amber fill, track = amber line, position = radar dot).
+ */
+export function map(o: MapOptions): { head: SafeHtml; body: SafeHtml } {
+  const id = o.id ?? 'map';
+  if (!/^[a-z][a-z0-9-]*$/.test(id)) throw new Error('map id must be lowercase letters, digits and dashes');
+  const base = o.assetBase ?? '/_atmosphere';
+  const size = o.size && o.size !== 'normal' ? ` atm-map--${o.size}` : '';
+  return {
+    head: h`<link rel="stylesheet" href="${LEAFLET}/leaflet.min.css" crossorigin="anonymous">`,
+    body: h`<div class="atm-map${size}" id="${id}" data-atm-map="${id}-data" role="img" aria-label="${o.label ?? 'Map'}"></div>
+<script type="application/json" id="${id}-data">${jsonForScript({ shapes: o.shapes })}</script>
+<script src="${LEAFLET}/leaflet.min.js" crossorigin="anonymous"></script><script src="${base}/map.js"></script>`,
+  };
+}
+
+// ---- Email ----
+
+export type EmailOptions = {
+  /** Big heading at the top, e.g. "Confirm your email". */
+  heading: string;
+  /** Paragraphs of plain text (escaped; no HTML). */
+  lines: string[];
+  /** One button. The link also appears as text, for mail apps that hide buttons. */
+  action?: { label: string; url: string };
+  /** Small print under the message (why they got it). */
+  footer?: string;
+};
+
+/**
+ * A Vectored email: the same brand as the websites, built for mail apps (tables and inline styles, no CSS file,
+ * no images, no scripts). Returns both versions; send them together.
+ */
+export function email(o: EmailOptions): { html: string; text: string } {
+  if (o.action && !/^https?:\/\//i.test(o.action.url)) throw new Error('email action url must be http(s)');
+  const c = { night: BRAND.colors.night, amber: BRAND.colors.amber, bg: '#f5f7fa', text: '#0b1f3a', muted: '#5b6b82', border: '#d7dee8' };
+  const font = "font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+  const para = (s: string) => h`<p style="margin:0 0 16px;${raw(font)};font-size:16px;line-height:1.55;color:${c.text}">${s}</p>`;
+  const btn = o.action
+    ? h`<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 20px"><tr><td style="background:${c.amber};border-radius:6px">
+<a href="${o.action.url}" style="display:inline-block;padding:12px 20px;${raw(font)};font-size:15px;font-weight:700;color:${c.night};text-decoration:none">${o.action.label}</a>
+</td></tr></table>
+<p style="margin:0 0 16px;${raw(font)};font-size:13px;line-height:1.5;color:${c.muted}">Or open this link: <a href="${o.action.url}" style="color:#0e7c8a;word-break:break-all">${o.action.url}</a></p>`
+    : '';
+  const html = h`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only"><title>${o.heading}</title></head>
+<body style="margin:0;padding:0;background:${c.bg}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c.bg}"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td style="background:${c.night};border-radius:10px 10px 0 0;padding:16px 24px;${raw(font)};font-size:18px;font-weight:700;letter-spacing:.02em;color:#ffffff">
+${BRAND.name}<span style="color:${c.amber}"> ·</span></td></tr>
+<tr><td style="background:#ffffff;border:1px solid ${c.border};border-top:0;border-radius:0 0 10px 10px;padding:28px 24px 12px">
+<h1 style="margin:0 0 16px;${raw(font)};font-size:22px;line-height:1.25;color:${c.text}">${o.heading}</h1>
+${o.lines.map(para)}${btn}
+</td></tr>
+<tr><td style="padding:16px 8px;${raw(font)};font-size:12px;line-height:1.5;color:${c.muted};text-align:center">
+${o.footer ? h`${o.footer}<br>` : ''}${BRAND.name}: ${BRAND.tagline} Not for real-world navigation.</td></tr>
+</table></td></tr></table></body></html>`.value;
+  const text = [o.heading, '', ...o.lines.flatMap((l) => [l, '']), ...(o.action ? [`${o.action.label}: ${o.action.url}`, ''] : []),
+    ...(o.footer ? [o.footer, ''] : []), `-- ${BRAND.name}: ${BRAND.tagline}`].join('\n');
+  return { html, text };
 }
 
 /** Small helpers every app needs. */
