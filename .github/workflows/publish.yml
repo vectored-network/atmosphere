@@ -1,32 +1,105 @@
-# Publishes @vectored-network/atmosphere to npm when a GitHub release is published (tag vX.Y.Z = package.json version),
-# or by hand from the Actions tab. Uses npm trusted publishing (OIDC) with provenance; until that is set up on npmjs.com,
-# the NPM_TOKEN repository secret is used instead.
+
 name: publish
+
 on:
-  release: { types: [published] }
+  push:
+    branches:
+      - main
+    paths:
+      - package.json
+      - package-lock.json
+      - .github/workflows/publish.yml
   workflow_dispatch:
+
 permissions:
-  contents: read
+  contents: write
   id-token: write
+
 jobs:
   npm:
     runs-on: ubuntu-latest
     environment: npm
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24, registry-url: 'https://registry.npmjs.org' }
-      - run: npm install -g npm@latest
-      - run: npm ci
-      - run: npm test
-      - run: npm run check
-      - name: Release tag matches package.json
-        if: github.event_name == 'release'
-        run: test "${GITHUB_REF_NAME}" = "v$(node -p "require('./package.json').version")"
-      - name: Not already published
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Detect package version change
+        id: version
+        shell: bash
+        env:
+          PREVIOUS_SHA: ${{ github.event.before }}
         run: |
-          v=$(node -p "require('./package.json').version")
-          if npm view "@vectored-network/atmosphere@$v" version >/dev/null 2>&1; then echo "::error::$v is already on npm. Bump the version."; exit 1; fi
-      - run: npm publish --provenance --access public
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          PREVIOUS_VERSION=""
+
+          if [ -n "$PREVIOUS_SHA" ] && git cat-file -e "$PREVIOUS_SHA:package.json" 2>/dev/null; then
+            PREVIOUS_VERSION=$(git show "$PREVIOUS_SHA:package.json" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).version))')
+          fi
+
+          if [ "$VERSION" != "$PREVIOUS_VERSION" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Detected version change to $VERSION"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Package version unchanged. Skipping release."
+          fi
+
+      - name: Install dependencies
+        if: steps.version.outputs.changed == 'true'
+        run: npm ci
+
+      - name: Run tests
+        if: steps.version.outputs.changed == 'true'
+        run: npm test
+
+      - name: TypeScript check
+        if: steps.version.outputs.changed == 'true'
+        run: npm run check
+
+      - name: Check npm version
+        if: steps.version.outputs.changed == 'true'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+
+          if npm view "@vectored-network/atmosphere@$VERSION" version >/dev/null 2>&1; then
+            echo "::error::Version $VERSION already exists on npm. Update package.json."
+            exit 1
+          fi
+
+      - name: Create GitHub release
+        if: steps.version.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ steps.version.outputs.version }}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub release $TAG already exists. Continuing."
+          else
+            gh release create "$TAG" \
+              --target "$GITHUB_SHA" \
+              --title "Atmosphere $TAG" \
+              --generate-notes
+          fi
+
+      - name: Publish to npm
+        if: steps.version.outputs.changed == 'true'
+        run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
