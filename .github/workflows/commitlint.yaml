@@ -25,23 +25,20 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
-            echo "No previous commit to compare."
             exit 0
           fi
 
           git log --format=%s "$BASE_SHA..$HEAD_SHA" > /tmp/commit-subjects.txt
 
           while IFS= read -r message; do
-            # Allow version bump commits
-            if [[ "$message" =~ ^version[[:space:]][0-9]+\.[0-9]+\.[0-9]+([+-][[:alnum:].-]+)?$ ]]; then
+            if printf '%s\n' "$message" | grep -Eq '^version [0-9]+\.[0-9]+\.[0-9]+([+-][[:alnum:].-]+)?$'; then
               echo "Accepted version bump: $message"
               continue
             fi
 
-            # Validate Conventional Commits
-            if ! [[ "$message" =~ ^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?:[[:space:]].+ ]]; then
+            if ! printf '%s\n' "$message" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+'; then
               echo "::error::Invalid commit message: $message"
-              echo "Use Conventional Commits, e.g. feat: add navigation component"
+              echo "Use Conventional Commits."
               exit 1
             fi
           done < /tmp/commit-subjects.txt
