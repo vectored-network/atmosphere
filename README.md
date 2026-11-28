@@ -135,7 +135,7 @@ brand colours. Leaflet comes from cdnjs, so allow `MAP_CSP` in your Content Secu
 
 ```typescript
 const { html, text } = email({ heading: 'Confirm your email', lines: ['Hello Sam,', 'Confirm your email to finish.'],
-  action: { label: 'Confirm email', url: 'https://sso.vectored.example/verify?t=…' }, footer: 'You signed up for Vectored.' });
+  action: { label: 'Confirm email', url: 'https://sso.vectored.network/verify?t=…' }, footer: 'You signed up for Vectored.' });
 ```
 
 Emails match the websites. Vectored's apps don't call this themselves: they send through the Data API mail service,
