@@ -51,7 +51,7 @@ test('map escapes its data so it cannot end the script tag', () => {
 });
 
 test('email escapes text, keeps the brand and refuses non-http links', () => {
-  const e = email({ heading: 'Hi <b>', lines: ['A & B'], action: { label: 'Open', url: 'https://my.vectored.example/x?a=1&b=2' }, footer: 'Why' });
+  const e = email({ heading: 'Hi <b>', lines: ['A & B'], action: { label: 'Open', url: 'https://my.vectored.network/x?a=1&b=2' }, footer: 'Why' });
   assert.match(e.html, /Hi &lt;b&gt;/);
   assert.match(e.html, /A &amp; B/);
   assert.match(e.html, /#f5a524/);
