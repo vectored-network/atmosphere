@@ -55,7 +55,7 @@ test('email escapes text, keeps the brand and refuses non-http links', () => {
   assert.match(e.html, /Hi &lt;b&gt;/);
   assert.match(e.html, /A &amp; B/);
   assert.match(e.html, /#f5a524/);
-  assert.match(e.text, /Open: https:\/\/my\.vectored\.example\/x\?a=1&b=2/);
+  assert.match(e.text, /Open: https:\/\/my\.vectored\.network\/x\?a=1&b=2/);
   assert.doesNotMatch(e.html, /<script/);
   assert.throws(() => email({ heading: 'x', lines: [], action: { label: 'x', url: 'javascript:alert(1)' } }));
 });
