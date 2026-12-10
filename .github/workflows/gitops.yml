@@ -1,0 +1,22 @@
+name: Vectored GitOps - atmosphere
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-and-record:
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref == 'develop')
+    uses: vectored-network/deploy/.github/workflows/publish-artifact.yml@main
+    with:
+      service: "atmosphere"
+      artifact_kind: "library"
+      version_path: "package.json"
+      publish_image: false
+    secrets: inherit
