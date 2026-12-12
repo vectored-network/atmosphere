@@ -7,6 +7,8 @@
   --atm-night: #0b1f3a;        /* deep sky: headers, primary text on light */
   --atm-amber: #f5a524;        /* data-tag amber: the one accent, use sparingly */
   --atm-radar: #1fb6c9;        /* radar cyan: links, focus, live indicators */
+  --atm-on-night: #ffffff;     /* text on the night header (the header is night in both themes) */
+  --atm-on-night-muted: #cfe0f5;
 
   /* Surfaces & text (light) */
   --atm-bg: #f5f7fa;
@@ -17,6 +19,8 @@
   --atm-text-muted: #5b6b82;
   --atm-link: #0e7c8a;
   --atm-on-accent: #0b1f3a;
+  --atm-focus: #0e7c8a;        /* focus ring: at least 3:1 on every surface */
+  --atm-highlight: #fcd581;    /* <mark> and selected text */
 
   /* Status */
   --atm-ok: #1f8a4c;
@@ -58,7 +62,9 @@
     --atm-warn: #f0b84a;
     --atm-danger: #f27373;
     --atm-info: #5fd3e2;
-    --atm-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+    --atm-focus: #5fd3e2;
+    --atm-highlight: #6b4a0c;
+    --atm-shadow: 0 1px 2px rgb(2 8 20 / 0.45), 0 4px 16px rgb(2 8 20 / 0.4);
   }
 }
 
@@ -74,5 +80,7 @@
   --atm-warn: #f0b84a;
   --atm-danger: #f27373;
   --atm-info: #5fd3e2;
-  --atm-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  --atm-focus: #5fd3e2;
+  --atm-highlight: #6b4a0c;
+  --atm-shadow: 0 1px 2px rgb(2 8 20 / 0.45), 0 4px 16px rgb(2 8 20 / 0.4);
 }

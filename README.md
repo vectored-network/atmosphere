@@ -80,7 +80,9 @@ with a dark value for every light one. Dark mode follows the system; `<html data
 | Tagline | Virtual air traffic control, together. |
 | Night `--atm-night` | `#0b1f3a`: headers, text on light |
 | Amber `--atm-amber` | `#f5a524`: the vector in the logo, primary buttons. The one accent: use it sparingly |
-| Radar `--atm-radar` | `#1fb6c9`: focus rings, live data |
+| Radar `--atm-radar` | `#1fb6c9`: live data, focus rings on the night header |
+| Focus `--atm-focus` | Focus ring on page surfaces (3:1 or better in both themes). Never remove the focus ring |
+| Highlight `--atm-highlight` | `<mark>` and selected text |
 | Type | Inter (UI), JetBrains Mono (callsigns, VIDs, codes); system fonts as fallback, nothing is downloaded |
 
 Voice: short, plain sentences. Say what happened and what to do next. Aviation terms are fine; internal jargon is not.
@@ -89,7 +91,7 @@ Voice: short, plain sentences. Say what happened and what to do next. Aviation t
 
 | Export | What it does |
 |---|---|
-| `page(options)` | The shared page shell: header with logo and app name, nav (marks the current page), user, flash messages, footer |
+| `page(options)` | The shared page shell: header with logo and app name, nav (marks the current page), user, flash messages, footer. Also writes the description, theme colour and link-preview (Open Graph) tags: pass `description`, and `image` (absolute https URL of a 1200x630 PNG) and `url` for a large preview |
 | `h` | Tagged template that escapes every `${value}` (arrays are joined, `null`/`false` dropped) |
 | `raw(html)` | Trust HTML you wrote yourself. Never user input |
 | `asset(name)` | The CSS, logo and map script, for serving at `/_atmosphere/:file` |
@@ -119,6 +121,12 @@ page needs is a class here. If something is missing, add it to Atmosphere (one P
 | `atm-mt`, `atm-mt-sm`, `atm-mb`, `atm-m0` | The only spacing tweaks you should need |
 | `atm-pre-wrap`, `atm-nowrap`, `atm-small`, `atm-hidden`, `atm-sr-only` | Text helpers |
 | `atm-dl`, `atm-stat`, `atm-live`, `atm-empty`, `atm-map` | Label/value pairs, big numbers, the "online" dot, empty states, maps |
+| `blockquote`, `atm-hang`, `mark` | Quotes (`atm-hang` hangs a leading quote mark in the margin), highlighted text |
+
+Polish rules the CSS already follows, so apps get them for free: one hue for every neutral; shadows tinted with the
+night colour, never grey; slashed zeros in code, VIDs and callsigns; buttons on one line; nothing scrolls sideways at
+320px (tables and code scroll inside their own box); full-height layouts in `svh`; no text under 12px or thinner than
+400; a focus ring on everything; flash messages that say their urgency in words, not only in colour.
 
 ### Maps
 

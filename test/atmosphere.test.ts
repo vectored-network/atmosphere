@@ -28,11 +28,48 @@ test('page marks the current nav item and escapes the user', () => {
   assert.match(html, /<title>Home · Training · Vectored<\/title>/);
 });
 
+test('page escapes the link-preview meta tags and refuses non-https images', () => {
+  const html = page({
+    title: 'T"><script>x</script>', app: 'Training', body: raw(''),
+    description: 'D" onload="x', image: 'https://vectored.network/og.png?a=1&b="2', url: 'https://x.test/"><b>',
+  }).value;
+  assert.match(html, /<meta name="description" content="D&quot; onload=&quot;x">/);
+  assert.match(html, /<meta property="og:title" content="T&quot;&gt;&lt;script&gt;/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/vectored\.network\/og\.png\?a=1&amp;b=&quot;2">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/x\.test\/&quot;&gt;&lt;b&gt;">/);
+  assert.match(html, /summary_large_image/);
+  assert.doesNotMatch(html, /<script>x/);
+  assert.match(page({ title: 'a', app: 'b', body: raw('') }).value, /content="Virtual air traffic control, together\."[\s\S]*twitter:card" content="summary"/);
+  assert.throws(() => page({ title: 'a', app: 'b', body: raw(''), image: 'javascript:alert(1)' }));
+});
+
+test('flash messages say their urgency in words and errors use role="alert"', () => {
+  const html = page({ title: 'a', app: 'b', body: raw(''), flash: [{ kind: 'danger', text: '<i>Wrong</i>' }, { kind: 'ok', text: 'Saved' }] }).value;
+  assert.match(html, /<div class="atm-alert atm-alert--danger" role="alert"><span class="atm-sr-only">Error: <\/span>&lt;i&gt;Wrong&lt;\/i&gt;<\/div>/);
+  assert.match(html, /role="status"><span class="atm-sr-only">Done: <\/span>Saved/);
+  assert.match(html, /<body class="atm-page">/);
+});
+
 test('asset only serves known files', () => {
   assert.match(asset('atmosphere.css')!.body, /--atm-amber/);
   assert.equal(asset('logo.svg')!.type, 'image/svg+xml');
   assert.equal(asset('constructor'), null);
   assert.equal(asset('../package.json'), null);
+});
+
+test('components use tokens only: no colour is hard-coded outside tokens.css', () => {
+  const css = asset('atmosphere.css')!.body;
+  const components = css.slice(css.indexOf('/* Atmosphere base styles'));
+  assert.doesNotMatch(components, /#[0-9a-f]{3,8}\b|rgba?\(/i);
+});
+
+test('every dark token is set in both dark blocks, identically', () => {
+  const tokens = asset('atmosphere.css')!.body;
+  const media = tokens.match(/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{([^}]*)\}/)![1];
+  const attr = tokens.match(/:root\[data-theme="dark"\] \{([^}]*)\}/)![1];
+  const norm = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
+  assert.equal(norm(media), norm(attr));
+  assert.match(attr, /--atm-focus:/);
 });
 
 test('fmt.utc and fmt.hours', () => {
