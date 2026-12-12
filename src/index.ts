@@ -56,11 +56,19 @@ export type PageOptions = {
   loginHref?: string;
   logoutHref?: string;
   flash?: Flash[];
+  /** One sentence for search results and link previews. Default: the Vectored tagline. */
+  description?: string;
+  /** Absolute https URL of a 1200x630 PNG/JPG shown when the page is shared. No image: a text-only preview. */
+  image?: string;
+  /** Absolute URL of this page, for link previews (og:url). */
+  url?: string;
   /** Extra <head> content (e.g. a map stylesheet). Must be SafeHtml. */
   head?: SafeHtml;
   /** Where the shared assets are mounted. Default "/_atmosphere". */
   assetBase?: string;
 };
+
+const FLASH_WORD: Record<Flash['kind'], string> = { ok: 'Done', warn: 'Warning', danger: 'Error', info: 'Note' };
 
 export function page(o: PageOptions): SafeHtml {
   const base = o.assetBase ?? '/_atmosphere';
@@ -71,18 +79,32 @@ export function page(o: PageOptions): SafeHtml {
   const user = o.user
     ? h`<span>${o.user.name} <span class="atm-mono">${o.user.vid}</span></span>${o.logoutHref ? h`<a href="${o.logoutHref}">Sign out</a>` : ''}`
     : o.loginHref ? h`<a class="atm-btn atm-btn--primary" href="${o.loginHref}">Sign in</a>` : '';
-  const flash = (o.flash ?? []).map((f) => h`<div class="atm-alert atm-alert--${f.kind}" role="status">${f.text}</div>`);
+  // Urgency in words, not only colour: screen readers hear the kind, and errors interrupt (role="alert").
+  const flash = (o.flash ?? []).map((f) =>
+    h`<div class="atm-alert atm-alert--${f.kind}" role="${f.kind === 'danger' ? 'alert' : 'status'}"><span class="atm-sr-only">${FLASH_WORD[f.kind]}: </span>${f.text}</div>`);
+  if (o.image && !/^https:\/\//i.test(o.image)) throw new Error('page image must be an absolute https URL');
+  const description = o.description ?? BRAND.tagline;
+  const meta = h`<meta name="description" content="${description}">
+<meta name="theme-color" content="${BRAND.colors.night}">
+<meta property="og:site_name" content="${BRAND.name}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+${o.url ? h`<meta property="og:url" content="${o.url}">
+` : ''}${o.image ? h`<meta property="og:image" content="${o.image}">
+<meta name="twitter:card" content="summary_large_image">` : h`<meta name="twitter:card" content="summary">`}`;
   return h`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
+${meta}
 <link rel="icon" href="${base}/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${base}/atmosphere.css">
 ${o.head ?? ''}
 </head>
-<body>
+<body class="atm-page">
 <header class="atm-header"><div class="atm-header__inner">
 <a class="atm-brand" href="/"><img src="${base}/logo.svg" alt="" width="28" height="28"><span>${BRAND.name}</span><span class="atm-brand__app">${o.app}</span></a>
 <nav class="atm-nav" aria-label="Main">${nav}</nav>

@@ -32,6 +32,14 @@ ${code("npm install @vectored-network/atmosphere")}
 <p class="atm-muted">Every colour is a token in <code>tokens.css</code>, with a dark value for each light one. Switch your system theme to see dark mode.</p>
 <div class="site-swatches">${tokens.map((t) => h`<div class="site-swatch"><span class="site-swatch__chip site-${t.slice(2)}"></span><code>${t}</code></div>`)}</div>
 
+<h2>Text</h2>
+<div class="atm-grid">
+<div class="atm-card"><blockquote><p class="atm-hang">“Not a pixel off.” Put <code>atm-hang</code> on a line that starts with a quote mark: the mark hangs in the margin, so every line starts on one edge.</p></blockquote>
+<p>Search results <mark>highlight</mark> the match. Code shows slashed zeros: <code>VEC0O0</code>, VID <span class="atm-mono">100004</span>.</p></div>
+<div class="atm-card"><h3>Lists</h3><ul><li>Bullets sit just inside the text edge.</li><li>Long values wrap instead of scrolling sideways: https://vectored-network.github.io/atmosphere/a-very-long-link-without-spaces</li></ul>
+<pre><code>Long code scrolls inside its own box, never the page: const x = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';</code></pre></div>
+</div>
+
 <h2>Stats</h2>
 <div class="atm-grid">
   <div class="atm-card"><div class="atm-stat">142</div><div class="atm-stat__label"><span class="atm-live"></span> pilots online</div></div>
@@ -40,7 +48,7 @@ ${code("npm install @vectored-network/atmosphere")}
 </div>
 
 <h2>Buttons and badges</h2>
-<div class="atm-row"><a class="atm-btn atm-btn--primary" href="#">Primary</a><a class="atm-btn" href="#">Default</a><a class="atm-btn atm-btn--danger" href="#">Danger</a><button class="atm-btn" disabled>Disabled</button>
+<div class="atm-row"><a class="atm-btn atm-btn--primary" href="#">Primary</a><a class="atm-btn" href="#">Default</a><a class="atm-btn" href="#">Book this exam slot</a><a class="atm-btn atm-btn--danger" href="#">Danger</a><button class="atm-btn" disabled>Disabled</button>
 <span class="atm-badge">S2</span><span class="atm-badge atm-badge--amber">PRE</span><span class="atm-badge atm-badge--ok">Passed</span><span class="atm-badge atm-badge--danger">Failed</span></div>
 
 <h2>Alerts</h2>
@@ -65,7 +73,7 @@ ${code("npm install @vectored-network/atmosphere")}
 </div>
 
 <h2 id="cards">Label / value list</h2>
-<div class="atm-card atm-readable"><dl class="atm-dl"><dt>ICAO</dt><dd class="atm-mono">EGLL</dd><dt>Name</dt><dd>London Heathrow</dd><dt>Transition altitude</dt><dd>6000 ft</dd></dl></div>
+<div class="atm-card atm-readable"><dl class="atm-dl"><dt>ICAO</dt><dd class="atm-mono">EGLL</dd><dt>Name</dt><dd>London Heathrow</dd><dt>Transition altitude</dt><dd>6000 ft</dd><dt>Website</dt><dd>https://www.heathrow.com/a-long-path-that-would-push-the-page-sideways</dd></dl></div>
 
 <h2>Map</h2>
 <p class="atm-muted">From <code>map()</code>: an airspace area (polygon) and a flight track (line).</p>
